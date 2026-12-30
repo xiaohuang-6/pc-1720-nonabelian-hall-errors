@@ -58,8 +58,8 @@
       "sha256": "891c8350510058fb301dd36eacb5f5717df06addb8f352fffc8f9aa7c7bea0b8"
     },
     "proof.md": {
-      "bytes": 14585,
-      "sha256": "e5fc7b25a7d1ca8c1ef86c7b37bfc8970311b91743de518089922298d96c92e8"
+      "bytes": 16577,
+      "sha256": "0068cf92e1a2c0ba3210cd66cc88f0880931ed06a0313df75f9218e4d1402a64"
     },
     "scripts/audit_literature.py": {
       "bytes": 12286,
