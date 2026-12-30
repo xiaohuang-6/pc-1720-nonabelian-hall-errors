@@ -37,10 +37,19 @@
       "p_in_flight": "8.828e-05"
     }
   },
-  "control_1_zero_disorder": {
-    "Fe": "0.902425654446",
+  "control_1_zero_disorder_same_H": {
     "W_K": 0.0,
-    "disorder_amplification_ratio": "1.336860",
+    "disorder_amplification_ratio_same_H": "1.273839",
+    "matching": "exact same 40 random-phase H_m, B2, and full 30-edge graph",
+    "mean_Fe": "0.897598288074",
+    "mean_in_flight_prob": "9.144759806910e-05",
+    "mean_infidelity": "1.024017119260e-01",
+    "mean_odd_parity_leakage": "6.303633527009e-02"
+  },
+  "control_1b_clean_H0_baseline": {
+    "Fe": "0.902425654446",
+    "H": "0",
+    "W_K": 0.0,
     "infidelity": "9.757434555406e-02",
     "odd_parity_leakage": "6.303633527009e-02",
     "p_in_flight": "9.144759806909e-05"
@@ -51,10 +60,10 @@
     "mean_Fe": "1.000000000000"
   },
   "control_3_commuting_Z_only": {
+    "matching": "full 30-edge graph, exact same w, H_m, and B2; every cut crossing replaced by +/-i Z_L (spanning-tree gauge)",
     "max_leakage": "0.000e+00",
-    "mean_infidelity": "3.063728764991e-02",
-    "noncommuting_excess_ratio": "4.257663",
-    "subgraph": "4-cycle 0-1-2-3-0 only (encloses {sigma_1, sigma_2} -> Z_L)"
+    "mean_infidelity": "9.223725504355e-02",
+    "noncommuting_excess_ratio_same_graph_H": "1.414214"
   },
   "control_4_jensen_gap": {
     "Fe_average_of_propagated": "0.869556754660",

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Theorem 4: Exact Majorana Intervortex Splitting Integral (arXiv:0905.0035 Eq. 6->7),
-Random-Phase Ensemble & Extreme-Value Processor Tail, Optimal Braid Time (Lambert-W
-for LZ & Exact 2/3 Power Law for C^1 Ramp), Optimal Separation R*, and Pf/aPf Domain-Wall Scaling.
+Random-Phase Ensemble & Extreme-Value Processor Tail, Optimal Braid Time (C^0 ramp tau^-2,
+C^1 ramp tau^-4 per arXiv:1601.05790, and analytic LZ), Optimal Separation R*, and Pf/aPf Domain-Wall Scaling.
 
 Refuses python3 -O / PYTHONOPTIMIZE with exit code 2.
 """
@@ -143,27 +143,39 @@ def verify_random_phase_and_extreme_value() -> dict:
 
 
 def verify_optimal_braid_time_and_separation() -> dict:
-    """Exact optimal braid time tau_b* minimizing:
-      (a) C^1 ramp:     eps(tau) = (hbar / (Delta_n * tau))^2 + Gamma * tau
+    """Exact optimal braid time tau_b* minimizing (smoothness scaling per Knapp et al. arXiv:1601.05790):
+      (a) C^0 ramp (continuous, discontinuous dH/dt; amp ~ tau^-1, prob ~ tau^-2):
+          eps(tau) = (hbar / (Delta_n * tau))^2 + Gamma * tau
           => tau* = (2 hbar^2 / (Delta_n^2 Gamma))^{1/3}, eps_min = (3 / 2^{2/3}) (hbar Gamma / Delta_n)^{2/3}
-      (b) LZ exponential: eps(tau) = exp(-c_LZ * Delta_n * tau / hbar) + Gamma * tau
+      (b) C^1 ramp (continuous dH/dt, discontinuous d^2H/dt^2; amp ~ tau^-2, prob ~ tau^-4):
+          eps(tau) = (hbar / (Delta_n * tau))^4 + Gamma * tau
+          => tau* = (4 hbar^4 / (Delta_n^4 Gamma))^{1/5}, eps_min = (5 / 4^{4/5}) (hbar Gamma / Delta_n)^{4/5}
+      (c) Analytic / LZ exponential: eps(tau) = exp(-c_LZ * Delta_n * tau / hbar) + Gamma * tau
           => tau* = (hbar / (c_LZ Delta_n)) * ln(c_LZ Delta_n / (hbar Gamma))
           => eps_min = (hbar Gamma / (c_LZ Delta_n)) * [1 + ln(c_LZ Delta_n / (hbar Gamma))]
-      (c) Optimal separation R* balancing splitting (delta_E(R)*tau_b/2hbar)^2 + Gamma_0*(R/l_B)*tau_b
-          (and perimeter+area scaling)!
+      (d) Optimal separation R* balancing splitting (delta_E(R)*tau_b/2hbar)^2 + Gamma_0*(R/l_B)*tau_b.
     """
     tau, h, Dn, G, c_lz = sp.symbols("tau h Dn G c_lz", positive=True)
 
-    # (a) C^1 ramp exact optimization
-    eps_alg = (h / (Dn * tau)) ** 2 + G * tau
-    tau_star_alg = sp.solve(sp.diff(eps_alg, tau), tau)[0]
-    assert sp.simplify(tau_star_alg - (2 * h ** 2 / (Dn ** 2 * G)) ** sp.Rational(1, 3)) == 0
-    eps_min_alg = sp.simplify(eps_alg.subs(tau, tau_star_alg))
-    target_alg = 3 / sp.Integer(2) ** sp.Rational(2, 3) * (h * G / Dn) ** sp.Rational(2, 3)
-    assert sp.simplify(eps_min_alg - target_alg) == 0
-    assert sp.simplify(sp.diff(eps_alg, tau, 2).subs(tau, tau_star_alg)) > 0
+    # (a) C^0 ramp (continuous, discontinuous first derivative) exact optimization
+    eps_c0 = (h / (Dn * tau)) ** 2 + G * tau
+    tau_star_c0 = sp.solve(sp.diff(eps_c0, tau), tau)[0]
+    assert sp.simplify(tau_star_c0 - (2 * h ** 2 / (Dn ** 2 * G)) ** sp.Rational(1, 3)) == 0
+    eps_min_c0 = sp.simplify(eps_c0.subs(tau, tau_star_c0))
+    target_c0 = 3 / sp.Integer(2) ** sp.Rational(2, 3) * (h * G / Dn) ** sp.Rational(2, 3)
+    assert sp.simplify(eps_min_c0 - target_c0) == 0
+    assert sp.simplify(sp.diff(eps_c0, tau, 2).subs(tau, tau_star_c0)) > 0
 
-    # (b) LZ exponential exact optimization
+    # (b) C^1 ramp (continuous first derivative, discontinuous second derivative) exact optimization
+    eps_c1 = (h / (Dn * tau)) ** 4 + G * tau
+    tau_star_c1 = sp.solve(sp.diff(eps_c1, tau), tau)[0]
+    assert sp.simplify(tau_star_c1 - (4 * h ** 4 / (Dn ** 4 * G)) ** sp.Rational(1, 5)) == 0
+    eps_min_c1 = sp.simplify(eps_c1.subs(tau, tau_star_c1))
+    target_c1 = 5 / sp.Integer(4) ** sp.Rational(4, 5) * (h * G / Dn) ** sp.Rational(4, 5)
+    assert sp.simplify(eps_min_c1 - target_c1) == 0
+    assert sp.simplify(sp.diff(eps_c1, tau, 2).subs(tau, tau_star_c1)) > 0
+
+    # (c) Analytic / LZ exponential exact optimization
     eps_lz = sp.exp(-c_lz * Dn * tau / h) + G * tau
     tau_star_lz = sp.solve(sp.diff(eps_lz, tau), tau)[0]
     expected_tau_lz = h / (c_lz * Dn) * sp.log(c_lz * Dn / (h * G))
@@ -185,27 +197,28 @@ def verify_optimal_braid_time_and_separation() -> dict:
     tau_gap_s = HBAR / Delta_n_J
     xi_n = arb("2.3") * l_B
 
-    # Sweep transport error rate Gamma from 1e-4 Hz (Willett hours-scale stability!) to 1e6 Hz (bad sample)
+    # Sweep transport error rate Gamma from 1e-4 Hz to 1e6 Hz
     pareto_rows = []
     for g_str in ["1e-4", "1e-2", "1.0", "1e2", "1e4", "1e6"]:
         g_val = arb(g_str)
         eta_val = HBAR * g_val / Delta_n_J  # c_LZ = 1
-        tau_alg = (arb(2) * tau_gap_s ** 2 / g_val) ** (arb(1) / arb(3))
-        e_alg = (arb(3) / arb(2) ** (arb(2) / arb(3))) * eta_val ** (arb(2) / arb(3))
+        tau_c0 = (arb(2) * tau_gap_s ** 2 / g_val) ** (arb(1) / arb(3))
+        e_c0 = (arb(3) / arb(2) ** (arb(2) / arb(3))) * eta_val ** (arb(2) / arb(3))
+        tau_c1 = (arb(4) * tau_gap_s ** 4 / g_val) ** (arb(1) / arb(5))
+        e_c1 = (arb(5) / arb(4) ** (arb(4) / arb(5))) * eta_val ** (arb(4) / arb(5))
         tau_lz = tau_gap_s * (arb(1) / eta_val).log()
         e_lz = eta_val * (arb(1) + (arb(1) / eta_val).log())
-        # Optimal separation R* for fixed braid time tau_b = 10 ns (typical microwave/gate braid)
-        # Minimize (Delta_n * exp(-R/xi_n) * tau_b / (2 hbar))^2 + g_val * (R / l_B) * tau_b
-        # Exact FOC: (2 / xi_n) * A_sq * exp(-2 R / xi_n) = g_val * tau_b / l_B
-        # => R* = (xi_n / 2) * ln( 2 * l_B * A_sq / (xi_n * g_val * tau_b) )
+        # Optimal separation R* for fixed braid time tau_b = 10 ns
         tau_b_fix = arb("1e-8")
         A_sq = (Delta_n_J * tau_b_fix / (arb(2) * HBAR)) ** 2
         R_star = (xi_n / arb(2)) * (arb(2) * l_B * A_sq / (xi_n * g_val * tau_b_fix)).log()
         pareto_rows.append({
             "Gamma_Hz": g_str,
             "eta_hbarGamma_over_Dn": arb_str(eta_val, 8),
-            "tau_star_C1_ns": arb_str(tau_alg * arb("1e9"), 10),
-            "eps_min_C1": arb_str(e_alg, 10),
+            "tau_star_C0_ns": arb_str(tau_c0 * arb("1e9"), 10),
+            "eps_min_C0": arb_str(e_c0, 10),
+            "tau_star_C1_ns": arb_str(tau_c1 * arb("1e9"), 10),
+            "eps_min_C1": arb_str(e_c1, 10),
             "tau_star_LZ_ns": arb_str(tau_lz * arb("1e9"), 10),
             "eps_min_LZ": arb_str(e_lz, 10),
             "R_star_over_lB_at_10ns": arb_str(R_star / l_B, 8),
@@ -229,8 +242,11 @@ def verify_optimal_braid_time_and_separation() -> dict:
         })
 
     return {
-        "C1_ramp_tau_star": str(tau_star_alg),
-        "C1_ramp_eps_min": str(target_alg),
+        "ramp_smoothness_ref": "Knapp et al., PRX 6, 041003 (2016), arXiv:1601.05790 p.2: C^k amplitude ~ tau^{-(k+1)}, probability ~ tau^{-2(k+1)}",
+        "C0_ramp_tau_star": str(tau_star_c0),
+        "C0_ramp_eps_min": str(target_c0),
+        "C1_ramp_tau_star": str(tau_star_c1),
+        "C1_ramp_eps_min": str(target_c1),
         "LZ_tau_star": str(expected_tau_lz),
         "LZ_eps_min": "eta * (1 + ln(1/eta)), eta = hbar*Gamma / (c_LZ * Delta_n)",
         "B_T": "6.72",
@@ -257,6 +273,7 @@ def main() -> None:
     out_path.write_text(json.dumps(res, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     row0 = res["optimal_braid_and_separation"]["pareto_table"][0]
     print(f"T4_OK Dn_K={res['optimal_braid_and_separation']['Delta_n_K'][:7]} "
+          f"eps_min_C0(1e-4Hz)={row0['eps_min_C0'][:10]} "
           f"eps_min_C1(1e-4Hz)={row0['eps_min_C1'][:10]} "
           f"R*(10ns)={row0['R_star_over_lB_at_10ns'][:6]} l_B")
 

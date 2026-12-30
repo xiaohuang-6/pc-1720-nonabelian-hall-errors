@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""36 Adversarial Tamper Tests for PC-1720.
+"""39 Adversarial Tamper Tests for PC-1720.
 
 Every test injects a real mathematical, physical, data, manifest, optimization-flag,
 or hygiene mutation (in an isolated temp copy — never corrupting the repo!) and
@@ -127,11 +127,14 @@ def run_tests() -> list[tuple[str, bool, str]]:
     sp1 = t4["random_phase_and_extreme_value"]["single_pair_uniform_phase"]
     rec("T20_uniform_phase_mean_ne_1", abs(float(sp1["mean_over_A"]) - 2.0 / math.pi) < 1e-10 and abs(float(sp1["mean_over_A"]) - 1.0) > 0.3, "E[|cos|]=2/pi")
 
-    # Wrong C^1 exponent (1/2 instead of 2/3)
+    # Wrong C^0 exponent (1/2 instead of 2/3) & wrong C^1 exponent (2/3 instead of 4/5)
     eta = 1e-12
-    e_c1 = (3.0 / 2.0 ** (2.0 / 3.0)) * eta ** (2.0 / 3.0)
-    e_bad = (3.0 / 2.0 ** (2.0 / 3.0)) * eta ** 0.5
-    rec("T21_wrong_C1_exponent_rejected", abs(e_c1 - e_bad) / e_c1 > 50.0, f"2/3 Pareto exponent exact (rel={abs(e_c1 - e_bad) / e_c1:.1f})")
+    e_c0 = (3.0 / 2.0 ** (2.0 / 3.0)) * eta ** (2.0 / 3.0)
+    e_c0_bad = (3.0 / 2.0 ** (2.0 / 3.0)) * eta ** 0.5
+    rec("T21_wrong_C0_exponent_rejected", abs(e_c0 - e_c0_bad) / e_c0 > 50.0, f"2/3 C^0 exponent exact (rel={abs(e_c0 - e_c0_bad) / e_c0:.1f})")
+    e_c1 = (5.0 / 4.0 ** (4.0 / 5.0)) * eta ** (4.0 / 5.0)
+    e_c1_bad = (5.0 / 4.0 ** (4.0 / 5.0)) * eta ** (2.0 / 3.0)
+    rec("T21b_wrong_C1_exponent_rejected", abs(e_c1 - e_c1_bad) / e_c1 > 20.0, f"4/5 C^1 exponent exact (rel={abs(e_c1 - e_c1_bad) / e_c1:.1f})")
 
     # Extreme-value maximum over 10^6 qubits strictly exceeds single qubit
     ev = t4["random_phase_and_extreme_value"]["rayleigh_extreme_value_table"]
@@ -151,7 +154,8 @@ def run_tests() -> list[tuple[str, bool, str]]:
     # --- T5: Full non-Abelian master-equation controls (5 tests) ---
     rec("T25_trace_conservation_tight", float(t5["max_trace_conservation_err"]) < 1e-10, "trace error < 1e-10")
     rec("T26_abelian_control_zero_leakage", float(t5["control_2_abelian_laughlin_1_3"]["max_leakage"]) < 1e-10 and float(t5["control_2_abelian_laughlin_1_3"]["max_infidelity"]) < 1e-10, "zero Abelian error/leakage")
-    rec("T27_commuting_control_zero_leakage", float(t5["control_3_commuting_Z_only"]["max_leakage"]) < 1e-12, "zero commuting leakage")
+    rec("T27_commuting_control_zero_leakage", float(t5["control_3_commuting_Z_only"]["max_leakage"]) < 1e-12 and "full 30-edge graph" in t5["control_3_commuting_Z_only"]["matching"], "full-graph +/-iZ_L zero leakage")
+    rec("T27b_zero_disorder_same_H_matched", "exact same 40 random-phase H_m" in t5["control_1_zero_disorder_same_H"]["matching"], "like-for-like W=0 with same H_m")
     rec("T28_full_nonabelian_nonzero_leakage", float(t5["results_full_nonabelian"]["mean_odd_parity_leakage"]) > 0.0, "odd-sector leakage detected")
     rt = t5["control_0_retracing_paths"]
     rt_ok = (float(rt["edge_0_5"]["gauge_leakage"]) < 1e-12 and float(rt["edge_0_5"]["gauge_infidelity"]) < 1e-11

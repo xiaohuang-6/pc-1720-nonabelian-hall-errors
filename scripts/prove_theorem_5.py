@@ -267,6 +267,50 @@ def build_abelian_connection(coords: np.ndarray, anyons: np.ndarray) -> np.ndarr
     return U_ab
 
 
+def build_commuting_z_connection(coords: np.ndarray, anyons: np.ndarray, Z_L: np.ndarray) -> np.ndarray:
+    """Like-for-like commuting Z_L flat connection on the FULL 30-directed-edge graph:
+    every +x downward branch-cut crossing applies +i Z_L (and -x applies -i Z_L),
+    guaranteeing exact reversal unitarity U_{j->i} == U_{i->j}^dag and zero odd-parity leakage
+    while preserving the exact full graph, rates w, mid-interval braid B_2, and Hamiltonian H_m.
+    """
+    I4 = np.eye(4, dtype=np.complex128)
+    Zp = 1j * Z_L
+    Zm = -1j * Z_L
+    U_z = np.zeros((6, 6, 4, 4), dtype=np.complex128)
+    for i in range(6):
+        for j in range(6):
+            U = I4.copy()
+            if i != j:
+                x0, y0 = float(coords[i, 0]), float(coords[i, 1])
+                x1, y1 = float(coords[j, 0]), float(coords[j, 1])
+                dx, dy = x1 - x0, y1 - y0
+                hits = []
+                for k in range(4):
+                    xk, yk = float(anyons[k, 0]), float(anyons[k, 1])
+                    if (x0 - xk) * (x1 - xk) < 0.0:
+                        t = (xk - x0) / dx
+                        if y0 + t * dy < yk:
+                            hits.append((t, 1 if dx > 0.0 else -1))
+                hits.sort(key=lambda item: item[0])
+                for _, sgn in hits:
+                    U = (Zp if sgn == 1 else Zm) @ U
+            U_z[i, j] = U
+    # Verify exact reversal unitarity
+    for i in range(6):
+        for j in range(6):
+            assert np.linalg.norm(U_z[j, i] - U_z[i, j].conj().T) < 1e-14
+    # Spanning-tree gauge G_s = U_z[0, s] (same convention as U_gauge!)
+    G = np.array([U_z[0, s] for s in range(6)], dtype=np.complex128)
+    U_z_gauge = np.zeros_like(U_z)
+    for i in range(6):
+        for j in range(6):
+            U_z_gauge[i, j] = G[j].conj().T @ U_z[i, j] @ G[i]
+    for i in range(6):
+        for j in range(6):
+            assert np.linalg.norm(U_z_gauge[j, i] - U_z_gauge[i, j].conj().T) < 1e-14
+    return U_z_gauge
+
+
 def build_lindbladian(w: np.ndarray, U_edge: np.ndarray, H_comp: np.ndarray,
                       edge_mask: np.ndarray | None = None) -> np.ndarray:
     """Exact 96x96 Lindblad generator on vec(rho_0, ..., rho_5) (row-major)."""
@@ -375,6 +419,7 @@ def main() -> None:
     I4 = np.eye(4, dtype=np.complex128)
     Z_L = -1j * (g1 @ g2)
     X_L = -1j * (g2 @ g3)
+    U_comm_full = build_commuting_z_connection(coords, anyons, Z_L)
 
     # Commuting-only mask: single 4-cycle 0-1-2-3-0 (encloses {sigma_1, sigma_2} -> Z_L only!)
     comm_mask = np.zeros((6, 6), dtype=bool)
@@ -439,10 +484,14 @@ def main() -> None:
     rng_h = np.random.default_rng(20261720)
     Fe_full_list, leak_full_list, infl_full_list = [], [], []
     Fe_comm_list, leak_comm_list = [], []
+    Fe_w0_sameH_list, leak_w0_sameH_list, infl_w0_sameH_list = [], [], []
     Fe_abel_list, leak_abel_list = [], []
     max_tr_err_all = 0.0
     w_mean = np.zeros((6, 6), dtype=np.float64)
     H_mean = np.zeros((4, 4), dtype=np.complex128)
+
+    # Precompute clean W=0 rate matrix ONCE for exact like-for-like zero-disorder comparison (same H_m, same B2!)
+    _, w0 = build_vrh_rates(seed=0, coords=coords, W_K=0.0, T_K=T_K, Delta_c_K=Delta_c_K)
 
     for m in range(M_ens):
         _, w = build_vrh_rates(seed=1000 + m, coords=coords, W_K=W_K, T_K=T_K, Delta_c_K=Delta_c_K)
@@ -459,7 +508,16 @@ def main() -> None:
         infl_full_list.append(inf_f)
         max_tr_err_all = max(max_tr_err_all, te_f)
 
-        M_comm = build_lindbladian(w, U_gauge, 0.5 * (2.0 * np.pi * 2.0e4) * np.cos(phi_z) * Z_L, edge_mask=comm_mask)
+        # Like-for-like zero-disorder control: W = 0, EXACT same H_m, B2, full 30-edge graph!
+        M_w0_sameH = build_lindbladian(w0, U_gauge, H_m)
+        Fe_w0h, lk_w0h, inf_w0h, te_w0h = run_channel(M_w0_sameH, T_tot, B2, n_steps=4, mid_braid=True)
+        Fe_w0_sameH_list.append(Fe_w0h)
+        leak_w0_sameH_list.append(lk_w0h)
+        infl_w0_sameH_list.append(inf_w0h)
+        max_tr_err_all = max(max_tr_err_all, te_w0h)
+
+        # Like-for-like commuting control: FULL 30-edge graph, EXACT same w, H_m, B2, cut crossings +-i Z_L!
+        M_comm = build_lindbladian(w, U_comm_full, H_m)
         Fe_c, lk_c, _, te_c = run_channel(M_comm, T_tot, B2, n_steps=4, mid_braid=True)
         Fe_comm_list.append(Fe_c)
         leak_comm_list.append(lk_c)
@@ -480,10 +538,9 @@ def main() -> None:
     M_avg_params = build_lindbladian(w_mean, U_gauge, H_mean)
     Fe_avg_params, leak_avg_params, _, _ = run_channel(M_avg_params, T_tot, B2, n_steps=4, mid_braid=True)
 
-    # Zero-disorder control (W = 0, H = 0)
-    _, w0 = build_vrh_rates(seed=0, coords=coords, W_K=0.0, T_K=T_K, Delta_c_K=Delta_c_K)
-    M_w0 = build_lindbladian(w0, U_gauge, np.zeros((4, 4), dtype=np.complex128))
-    Fe_w0, leak_w0, infl_w0, _ = run_channel(M_w0, T_tot, B2, n_steps=4, mid_braid=True)
+    # Separate clean W=0, H=0 baseline (NO ratio computed against disordered H_m run!)
+    M_w0_h0 = build_lindbladian(w0, U_gauge, np.zeros((4, 4), dtype=np.complex128))
+    Fe_w0_h0, leak_w0_h0, infl_w0_h0, _ = run_channel(M_w0_h0, T_tot, B2, n_steps=4, mid_braid=True)
 
     # Time-step refinement check on seed=1000
     _, w_ref = build_vrh_rates(seed=1000, coords=coords, W_K=W_K, T_K=T_K, Delta_c_K=Delta_c_K)
@@ -525,7 +582,10 @@ def main() -> None:
     mean_err_full = 1.0 - mean_Fe_full
     mean_leak_full = float(np.mean(leak_full_list))
     mean_err_comm = 1.0 - float(np.mean(Fe_comm_list))
-    err_w0 = 1.0 - Fe_w0
+    mean_Fe_w0_sameH = float(np.mean(Fe_w0_sameH_list))
+    mean_err_w0_sameH = 1.0 - mean_Fe_w0_sameH
+    mean_leak_w0_sameH = float(np.mean(leak_w0_sameH_list))
+    err_w0_h0 = 1.0 - Fe_w0_h0
     jensen_gap_err = mean_err_full - (1.0 - Fe_avg_params)
 
     res = {
@@ -544,13 +604,22 @@ def main() -> None:
             "mean_in_flight_prob": f"{float(np.mean(infl_full_list)):.12e}",
         },
         "control_0_retracing_paths": retrace_checks,
-        "control_1_zero_disorder": {
+        "control_1_zero_disorder_same_H": {
             "W_K": 0.0,
-            "Fe": f"{Fe_w0:.12f}",
-            "infidelity": f"{err_w0:.12e}",
-            "odd_parity_leakage": f"{leak_w0:.12e}",
-            "p_in_flight": f"{infl_w0:.12e}",
-            "disorder_amplification_ratio": f"{mean_err_full / max(err_w0, 1e-30):.6f}",
+            "matching": "exact same 40 random-phase H_m, B2, and full 30-edge graph",
+            "mean_Fe": f"{mean_Fe_w0_sameH:.12f}",
+            "mean_infidelity": f"{mean_err_w0_sameH:.12e}",
+            "mean_odd_parity_leakage": f"{mean_leak_w0_sameH:.12e}",
+            "mean_in_flight_prob": f"{float(np.mean(infl_w0_sameH_list)):.12e}",
+            "disorder_amplification_ratio_same_H": f"{mean_err_full / max(mean_err_w0_sameH, 1e-30):.6f}",
+        },
+        "control_1b_clean_H0_baseline": {
+            "W_K": 0.0,
+            "H": "0",
+            "Fe": f"{Fe_w0_h0:.12f}",
+            "infidelity": f"{err_w0_h0:.12e}",
+            "odd_parity_leakage": f"{leak_w0_h0:.12e}",
+            "p_in_flight": f"{infl_w0_h0:.12e}",
         },
         "control_2_abelian_laughlin_1_3": {
             "mean_Fe": f"{float(np.mean(Fe_abel_list)):.12f}",
@@ -558,10 +627,10 @@ def main() -> None:
             "max_leakage": f"{float(np.max(leak_abel_list)):.3e}",
         },
         "control_3_commuting_Z_only": {
-            "subgraph": "4-cycle 0-1-2-3-0 only (encloses {sigma_1, sigma_2} -> Z_L)",
+            "matching": "full 30-edge graph, exact same w, H_m, and B2; every cut crossing replaced by +/-i Z_L (spanning-tree gauge)",
             "mean_infidelity": f"{mean_err_comm:.12e}",
             "max_leakage": f"{float(np.max(leak_comm_list)):.3e}",
-            "noncommuting_excess_ratio": f"{mean_err_full / max(mean_err_comm, 1e-30):.6f}",
+            "noncommuting_excess_ratio_same_graph_H": f"{mean_err_full / max(mean_err_comm, 1e-30):.6f}",
         },
         "control_4_jensen_gap": {
             "Fe_average_of_propagated": f"{mean_Fe_full:.12f}",
@@ -591,9 +660,10 @@ def main() -> None:
     out_path.write_text(json.dumps(res, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"T5_OK rev_err={geo_meta['max_reversal_unitarity_err']} "
           f"rt_max_err={max_rt_err:.2e} rt_max_leak={max_rt_leak:.2e} "
-          f"err_full={mean_err_full:.4e} err_w0={err_w0:.4e} "
-          f"ratio={mean_err_full/err_w0:.2f}x leak={mean_leak_full:.4e} "
-          f"jensen={jensen_gap_err:.4e}")
+          f"err_full={mean_err_full:.4e} err_w0_sameH={mean_err_w0_sameH:.4e} "
+          f"ratio_W={mean_err_full/mean_err_w0_sameH:.2f}x "
+          f"err_comm_full={mean_err_comm:.4e} ratio_nc={mean_err_full/mean_err_comm:.2f}x "
+          f"leak={mean_leak_full:.4e} jensen={jensen_gap_err:.4e}")
 
 
 if __name__ == "__main__":

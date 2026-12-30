@@ -232,9 +232,14 @@
       "id": "MAN-14",
       "note": "Cached open-access PDFs outside repo/ (14 supporting primary papers verified downloaded; full citation metadata checked).",
       "source": "arXiv:0707.4474, 0707.4206, 0903.3108, 0906.0327, 0911.2691, 1010.4598, 1111.6475, 1711.03968, 1711.06278, 1711.11557, 1801.10149, 2102.08998, 2206.13902, 2506.22394"
+    },
+    {
+      "id": "MAN-15",
+      "note": "p.2-3 visually inspected: C^k smooth ramps give O(tau^{-(k+1)}) diabatic amplitude (tau^{-2(k+1)} probability); analytic/LZ gives exponential suppression.",
+      "source": "arXiv:1601.05790 (Knapp, Zaletel, Liu, Cheng, Bonderson, Nayak, PRX 6, 041003, 2016)"
     }
   ],
-  "manual_reading_only_count": 14,
+  "manual_reading_only_count": 15,
   "no_hardcoded_booleans_policy": "Every flagged boolean is computed dynamically as residual > tolerance.",
-  "total_cached_pdfs": 29
+  "total_cached_pdfs": 30
 }

@@ -195,13 +195,14 @@ def run_audit() -> dict:
         {"id": "MAN-12", "source": "arXiv:2412.19886v1 (Kim et al. Nature 2026)", "note": "p.1-2 visually inspected: bilayer graphene even-denominator FPI, Delta Phi = 2 Phi_0 (no 4 Phi_0)."},
         {"id": "MAN-13", "source": "arXiv:2010.02283v2 (Chung et al. Nat. Mater. 2021)", "note": "p.1, 3, 6-7 visually inspected: mu = 44e6 cm^2/Vs at n = 2.0e11, Delta_5/2 ~ 820 mK."},
         {"id": "MAN-14", "source": "arXiv:0707.4474, 0707.4206, 0903.3108, 0906.0327, 0911.2691, 1010.4598, 1111.6475, 1711.03968, 1711.06278, 1711.11557, 1801.10149, 2102.08998, 2206.13902, 2506.22394", "note": "Cached open-access PDFs outside repo/ (14 supporting primary papers verified downloaded; full citation metadata checked)."},
+        {"id": "MAN-15", "source": "arXiv:1601.05790 (Knapp, Zaletel, Liu, Cheng, Bonderson, Nayak, PRX 6, 041003, 2016)", "note": "p.2-3 visually inspected: C^k smooth ramps give O(tau^{-(k+1)}) diabatic amplitude (tau^{-2(k+1)} probability); analytic/LZ gives exponential suppression."},
     ]
 
     n_flagged = sum(1 for c in calc_checks if c["flagged"])
     flagged_ids = [c["id"] for c in calc_checks if c["flagged"]]
 
     return {
-        "total_cached_pdfs": 29,
+        "total_cached_pdfs": 30,
         "checked_by_calculation_count": len(calc_checks),
         "flagged_count": n_flagged,
         "flagged_ids": flagged_ids,

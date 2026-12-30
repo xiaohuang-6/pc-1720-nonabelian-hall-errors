@@ -88,37 +88,41 @@ def make_fig2_sample_lifetimes(t3: dict, out: Path) -> None:
 def make_fig3_pareto_braid(t4: dict, out: Path) -> None:
     rows = t4["optimal_braid_and_separation"]["pareto_table"]
     gammas = np.array([float(r["Gamma_Hz"]) for r in rows])
+    eps_c0 = np.array([float(r["eps_min_C0"]) for r in rows])
     eps_c1 = np.array([float(r["eps_min_C1"]) for r in rows])
     eps_lz = np.array([float(r["eps_min_LZ"]) for r in rows])
+    tau_c0 = np.array([float(r["tau_star_C0_ns"]) for r in rows])
     tau_c1 = np.array([float(r["tau_star_C1_ns"]) for r in rows])
     tau_lz = np.array([float(r["tau_star_LZ_ns"]) for r in rows])
     r_star = np.array([float(r["R_star_over_lB_at_10ns"]) for r in rows])
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.6))
-    ax1.loglog(gammas, eps_c1, "o-", lw=2.0, color="#c0392b", label=r"$C^1$ ramp floor: $\frac{3}{2^{2/3}}(\hbar\Gamma/\Delta_n)^{2/3}$")
-    ax1.loglog(gammas, eps_lz, "s--", lw=2.0, color="#1f4e79", label=r"LZ floor: $\eta(1+\ln\eta^{-1})$, $c_{\mathrm{LZ}}=1$")
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.0, 4.7))
+    ax1.loglog(gammas, eps_c0, "o-", lw=2.0, color="#c0392b", label=r"$C^0$ ramp ($\tau^{-2}$): $\frac{3}{2^{2/3}}(\hbar\Gamma/\Delta_n)^{2/3}$")
+    ax1.loglog(gammas, eps_c1, "^-.", lw=2.0, color="#e67e22", label=r"$C^1$ ramp ($\tau^{-4}$): $\frac{5}{4^{4/5}}(\hbar\Gamma/\Delta_n)^{4/5}$")
+    ax1.loglog(gammas, eps_lz, "s--", lw=2.0, color="#1f4e79", label=r"Analytic LZ: $\eta(1+\ln\eta^{-1})$, $c_{\mathrm{LZ}}=1$")
     ax1.axhline(1e-3, ls=":", color="gray", lw=1.1, label="FTQC threshold guide ($10^{-3}$)")
     ax1.set_ylim(2e-15, 4e-3)
     ax1.set_xlabel(r"Transport/poisoning rate $\Gamma$ ($\mathrm{s}^{-1}$)", fontsize=11)
     ax1.set_ylabel(r"Minimum achievable braid error $\epsilon_{\min}$", fontsize=11)
     ax1.set_title(r"Optimal Braid Error Floor ($B=6.72$ T, $\Delta_n=0.027\,E_C$)", fontsize=11)
-    ax1.legend(loc="upper left", fontsize=8.5)
+    ax1.legend(loc="upper left", fontsize=7.8)
     ax1.grid(True, which="both", alpha=0.25)
 
     ax2.semilogx(gammas, r_star, "D-", lw=2.0, color="#16a085", label=r"$R^*/\ell_B$ at $\tau_b=10$ ns")
     ax2_r = ax2.twinx()
-    ax2_r.loglog(gammas, tau_c1, "^--", lw=1.6, color="#d35400", label=r"$\tau_b^*$ ($C^1$ ramp, ns)")
+    ax2_r.loglog(gammas, tau_c0, "o--", lw=1.6, color="#c0392b", label=r"$\tau_b^*$ ($C^0$ ramp, ns)")
+    ax2_r.loglog(gammas, tau_c1, "^-.", lw=1.6, color="#e67e22", label=r"$\tau_b^*$ ($C^1$ ramp, ns)")
     ax2_r.loglog(gammas, tau_lz, "v:", lw=1.6, color="#8e44ad", label=r"$\tau_b^*$ (LZ, ns)")
     ax2.set_xlabel(r"Transport/poisoning rate $\Gamma$ ($\mathrm{s}^{-1}$)", fontsize=11)
     ax2.set_ylabel(r"Optimal separation $R^*/\ell_B$", fontsize=11, color="#16a085")
-    ax2_r.set_ylabel(r"Optimal braid time $\tau_b^*$ (ns)", fontsize=11, color="#d35400")
+    ax2_r.set_ylabel(r"Optimal braid time $\tau_b^*$ (ns)", fontsize=11, color="#c0392b")
     ax2.set_title(r"Optimal Separation $R^*$ & Braid Duration $\tau_b^*$", fontsize=11)
     ax2.grid(True, which="both", alpha=0.25)
     h1, l1 = ax2.get_legend_handles_labels()
     h2, l2 = ax2_r.get_legend_handles_labels()
-    ax2.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=8.0)
+    ax2.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=7.8)
 
-    fig.suptitle("Theorem 4: Adiabatic vs. Transport Pareto Limits for Non-Abelian Braiding", fontsize=12.5)
+    fig.suptitle(r"Theorem 4: Adiabatic vs. Transport Pareto Limits ($C^0, C^1$, LZ; arXiv:1601.05790)", fontsize=12.0)
     plt.tight_layout(rect=[0, 0, 1, 0.94])
     fig.savefig(out, dpi=150, metadata={"CreationDate": None})
     plt.close(fig)
@@ -126,17 +130,17 @@ def make_fig3_pareto_braid(t4: dict, out: Path) -> None:
 
 def make_fig4_t5_controls(t5: dict, out: Path) -> None:
     labels = [
-        "Full\nNon-Abelian\n($W=25$ mK)",
+        "Full\nNon-Abelian\n($W=25$ mK, $H_m$)",
         "Avg-Before\n(Jensen\nBias)",
-        "Commuting\n$Z$-Only\nControl",
-        "Zero-Disorder\n($W=0$)\nControl",
+        "Commuting\n$\\pm iZ_L$ (Full\nGraph, $H_m$)",
+        "Zero-Disorder\n($W=0$,\nSame $H_m$)",
         "Abelian\n$\\nu=1/3$\nControl",
     ]
     vals = [
         float(t5["results_full_nonabelian"]["mean_infidelity"]),
         1.0 - float(t5["control_4_jensen_gap"]["Fe_propagated_at_avg_params"]),
         float(t5["control_3_commuting_Z_only"]["mean_infidelity"]),
-        float(t5["control_1_zero_disorder"]["infidelity"]),
+        float(t5["control_1_zero_disorder_same_H"]["mean_infidelity"]),
         max(float(t5["control_2_abelian_laughlin_1_3"]["max_infidelity"]), 1e-16),
     ]
     cols = ["#c0392b", "#e67e22", "#2980b9", "#16a085", "#7f8c8d"]

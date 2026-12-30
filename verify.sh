@@ -47,7 +47,7 @@ if [ "${WRITE_MANIFEST:-0}" = "1" ]; then
 fi
 python3 -B scripts/validate_and_manifest.py
 
-echo "=== [6/7] Run 37 Adversarial Tamper Tests ==="
+echo "=== [6/7] Run 39 Adversarial Tamper Tests ==="
 python3 -B scripts/tamper_tests.py
 
 echo "=== [7/7] Final Bytecode Clean Check ==="
