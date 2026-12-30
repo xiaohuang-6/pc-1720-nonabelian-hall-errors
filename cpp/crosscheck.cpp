@@ -364,52 +364,72 @@ double check_t5_from_json(const std::string& path) {
         }
     }
 
-    // Build exact 4x4 Majorana matrices and independent 6-site Lindblad action (row-major)
-    Mat<4> g1 = mat_zero<4>(), g2 = mat_zero<4>(), g3 = mat_zero<4>();
-    // g1 = X x I, g2 = Y x I, g3 = Z x X
-    g1[0][2] = 1; g1[1][3] = 1; g1[2][0] = 1; g1[3][1] = 1;
-    g2[0][2] = C(0, -1); g2[1][3] = C(0, -1); g2[2][0] = C(0, 1); g2[3][1] = C(0, 1);
-    g3[0][1] = 1; g3[1][0] = 1; g3[2][3] = -1; g3[3][2] = -1;
-
-    Mat<4> ZL = mat_mul(g1, g2);
-    Mat<4> XL = mat_mul(g2, g3);
-    Mat<4> YL = mat_mul(g1, g3);
-    for (size_t i = 0; i < 4; ++i) {
-        for (size_t j = 0; j < 4; ++j) {
-            ZL[i][j] *= C(0, -1);
-            XL[i][j] *= C(0, -1);
-            YL[i][j] *= C(0, 1);
+    // Parse exact monomial representation of gauge-fixed flat connection U_gauge[i][j]
+    auto parse_int_3d = [&](const std::string& key, int out[6][6][4]) -> bool {
+        size_t p = txt.find(key);
+        if (p == std::string::npos) return false;
+        p = txt.find('[', p);
+        for (int i = 0; i < 6; ++i) {
+            for (int j = 0; j < 6; ++j) {
+                for (int r = 0; r < 4; ++r) {
+                    while (p < txt.size() && !(std::isdigit(static_cast<unsigned char>(txt[p])) || txt[p] == '-')) ++p;
+                    size_t e = p;
+                    while (e < txt.size() && (std::isdigit(static_cast<unsigned char>(txt[e])) || txt[e] == '-')) ++e;
+                    out[i][j][r] = std::stoi(txt.substr(p, e - p));
+                    p = e;
+                }
+            }
         }
-    }
-    const Mat<4> I4 = mat_eye<4>();
-
-    // Precompute edge tags and Hermitian-unitary conjugators (g1,g2,g3,ZL,XL,YL are Hermitian!)
-    auto edge_tag = [](int i, int j) -> int {
-        if (i == 2 && j == 0) return 1; // ZL
-        if (i == 4 && j == 0) return 2; // XL
-        if (i == 5 && j == 0) return 4; // g2 (parity-flip)
-        if ((i == 2 && j == 4) || (i == 4 && j == 2)) return 3; // YL
-        return 0; // I
+        return true;
     };
-    const std::array<Mat<4>, 5> K_ops = {I4, ZL, XL, YL, g2};
-    // Exact sparse index map for these 5 monomial matrices: K[r][perm[r]] = phase[r]
-    std::array<std::array<size_t, 4>, 5> k_perm{};
-    std::array<std::array<C, 4>, 5> k_phase{};
-    for (int t = 0; t < 5; ++t) {
-        for (size_t r = 0; r < 4; ++r) {
-            for (size_t c = 0; c < 4; ++c) {
-                if (std::abs(K_ops[t][r][c]) > 0.5) {
-                    k_perm[t][r] = c;
-                    k_phase[t][r] = K_ops[t][r][c];
+    auto parse_dbl_3d = [&](const std::string& key, double out[6][6][4]) -> bool {
+        size_t p = txt.find(key);
+        if (p == std::string::npos) return false;
+        p = txt.find('[', p);
+        for (int i = 0; i < 6; ++i) {
+            for (int j = 0; j < 6; ++j) {
+                for (int r = 0; r < 4; ++r) {
+                    while (p < txt.size() && !(std::isdigit(static_cast<unsigned char>(txt[p])) || txt[p] == '-')) ++p;
+                    size_t e = p;
+                    while (e < txt.size() && (std::isdigit(static_cast<unsigned char>(txt[e])) || txt[e] == '.' || txt[e] == 'e' || txt[e] == 'E' || txt[e] == '-' || txt[e] == '+')) ++e;
+                    out[i][j][r] = std::stod(txt.substr(p, e - p));
+                    p = e;
+                }
+            }
+        }
+        return true;
+    };
+    int ug_perm[6][6][4] = {};
+    double ug_re[6][6][4] = {};
+    double ug_im[6][6][4] = {};
+    if (!parse_int_3d("\"u_gauge_perm\"", ug_perm) ||
+        !parse_dbl_3d("\"u_gauge_re\"", ug_re) ||
+        !parse_dbl_3d("\"u_gauge_im\"", ug_im)) {
+        return -1.0;
+    }
+
+    // Verify exact reversal unitarity U_gauge[j][i] == U_gauge[i][j]^dag in C++17!
+    double rev_err = 0.0;
+    for (int i = 0; i < 6; ++i) {
+        for (int j = 0; j < 6; ++j) {
+            for (int r = 0; r < 4; ++r) {
+                int c = ug_perm[i][j][r];
+                if (ug_perm[j][i][c] != r) {
+                    rev_err = 1.0;
+                } else {
+                    C u_ij(ug_re[i][j][r], ug_im[i][j][r]);
+                    C u_ji(ug_re[j][i][c], ug_im[j][i][c]);
+                    rev_err = std::max(rev_err, std::abs(u_ji - std::conj(u_ij)));
                 }
             }
         }
     }
-    int e_tags[6][6] = {};
+    if (rev_err > 1e-13) return rev_err;
+    std::cout << "T5_rev_unitarity_err=" << rev_err << "\n";
+
     double out_rates[6] = {};
     for (int i = 0; i < 6; ++i) {
         for (int j = 0; j < 6; ++j) {
-            e_tags[i][j] = edge_tag(i, j);
             if (i != j) out_rates[i] += w[i][j];
         }
     }
@@ -425,19 +445,15 @@ double check_t5_from_json(const std::string& path) {
                 if (i == j) continue;
                 const double rate = w[i][j];
                 if (rate == 0.0) continue;
-                const int t = e_tags[i][j];
-                if (t == 0) {
-                    for (size_t r = 0; r < 4; ++r)
-                        for (size_t c = 0; c < 4; ++c) out[j][r][c] += rate * rho[i][r][c];
-                } else {
-                    const auto& pm = k_perm[t];
-                    const auto& ph = k_phase[t];
-                    for (size_t r = 0; r < 4; ++r) {
-                        const C pr = ph[r];
-                        const size_t sr = pm[r];
-                        for (size_t c = 0; c < 4; ++c) {
-                            out[j][r][c] += rate * pr * rho[i][sr][pm[c]] * std::conj(ph[c]);
-                        }
+                const int* pm = ug_perm[i][j];
+                const double* re = ug_re[i][j];
+                const double* im = ug_im[i][j];
+                for (size_t r = 0; r < 4; ++r) {
+                    const C pr(re[r], im[r]);
+                    const size_t sr = static_cast<size_t>(pm[r]);
+                    for (size_t c = 0; c < 4; ++c) {
+                        const C pc(re[c], im[c]);
+                        out[j][r][c] += rate * pr * rho[i][sr][static_cast<size_t>(pm[c])] * std::conj(pc);
                     }
                 }
             }

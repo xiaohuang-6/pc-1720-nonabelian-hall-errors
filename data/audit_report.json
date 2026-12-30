@@ -1,16 +1,16 @@
 {
   "checked_by_calculation": [
     {
-      "abs_diff": 1.5707963268,
-      "claim": "Universal weak-to-strong coupling phase shift (p.2 prints 3*pi/4, p.5 Eqs. 22-24 & Fig. 2 give pi/4)",
+      "abs_diff": 0.0,
+      "claim": "Universal weak-to-strong coupling phase shift (p.2 prints e^{i*pi/4}, p.5 Eqs. 22-24 & Fig. 2 give pi/4)",
       "computed": 0.7853981634,
-      "flagged": true,
+      "flagged": false,
       "id": "AUD-01",
-      "note": "Genuine internal typo in arXiv:0906.0310v1 Intro p.2 (3*pi/4 vs pi/4, diff = exact pi/2 rad)!",
-      "printed": 2.356194490192345,
-      "rel_diff": 0.6666666667,
-      "source": "arXiv:0906.0310v1 (p.2 vs p.5 Eq. 22-24 & Fig. 2)",
-      "tolerance": 0.05,
+      "note": "Exact agreement verified at 300 dpi (replaces withdrawn low-dpi misreading of e^{i*pi/4}).",
+      "printed": 0.7853981633974483,
+      "rel_diff": 0.0,
+      "source": "arXiv:0906.0310v1 (p.2 Intro vs p.5 Eq. 22-24 & Fig. 2)",
+      "tolerance": 0.01,
       "tolerance_mode": "rel"
     },
     {
@@ -158,9 +158,8 @@
     }
   ],
   "checked_by_calculation_count": 12,
-  "flagged_count": 2,
+  "flagged_count": 1,
   "flagged_ids": [
-    "AUD-01",
     "AUD-04"
   ],
   "manual_reading_only": [
@@ -171,7 +170,7 @@
     },
     {
       "id": "MAN-02",
-      "note": "Card source 2: exact bulk-edge coupling Eq. (1), (20)-(24), Fig. 2 inspected visually.",
+      "note": "Card source 2: exact bulk-edge coupling Eq. (1) with e^{i*pi/4} on p.2 (confirmed at 300 dpi), Eqs. (20)-(24) and Fig. 2 on p.5 inspected visually.",
       "source": "arXiv:0906.0310v1 (Rosenow et al. PRB 2009)"
     },
     {

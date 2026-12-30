@@ -80,8 +80,8 @@ def run_tests() -> list[tuple[str, bool, str]]:
     rec("T09_mangled_exponent_minus2_rejected", abs(j_bad_exp - j_true) > 0.1, "OCR -2 vs -1/2 caught")
 
     shift_true = 0.0 - (-0.5 * math.pi / 2.0)
-    shift_wrong = 3.0 * math.pi / 4.0
-    rec("T10_p2_phase_shift_3pi4_rejected", abs(shift_true - shift_wrong) > 1.0, "3pi/4 != pi/4")
+    shift_bad = 3.0 * math.pi / 4.0
+    rec("T10_wrong_phase_shift_3pi4_rejected", abs(shift_true - shift_bad) > 1.0 and t2["symbolic_jimp_and_phase_audit"]["p2_matches_p5"] is True, "p.2 & p.5 both pi/4")
 
     x_half_bad = 0.5  # wrong half-power point
     mod_sq_bad = (4 * x_half_bad ** 2 / (4 * x_half_bad ** 2 + 1)) ** 0.5
@@ -153,11 +153,15 @@ def run_tests() -> list[tuple[str, bool, str]]:
     rec("T26_abelian_control_zero_leakage", float(t5["control_2_abelian_laughlin_1_3"]["max_leakage"]) < 1e-10 and float(t5["control_2_abelian_laughlin_1_3"]["max_infidelity"]) < 1e-10, "zero Abelian error/leakage")
     rec("T27_commuting_control_zero_leakage", float(t5["control_3_commuting_Z_only"]["max_leakage"]) < 1e-12, "zero commuting leakage")
     rec("T28_full_nonabelian_nonzero_leakage", float(t5["results_full_nonabelian"]["mean_odd_parity_leakage"]) > 0.0, "odd-sector leakage detected")
+    rt = t5["control_0_retracing_paths"]
+    rt_ok = (float(rt["edge_0_5"]["gauge_leakage"]) < 1e-12 and float(rt["edge_0_5"]["gauge_infidelity"]) < 1e-11
+             and float(rt["edge_0_5"]["raw_site0_leakage"]) < 1e-13 and float(rt["full_5edge_tree"]["gauge_leakage"]) < 1e-12)
+    rec("T28b_retracing_hops_zero_error_leakage", rt_ok, f"0-5 leak={rt['edge_0_5']['gauge_leakage']}")
     sch_errs = [float(r["schur_U_frob_err"]) for r in t5["control_5_schur_resonance_breakdown"]["rows"]]
     rec("T29_schur_breaks_down_near_resonance", sch_errs[-1] > 5.0 * sch_errs[0] and sch_errs[-1] > 0.2, "Schur fails in neutral metal")
 
     # --- Audit dynamic flag & no hardcoded booleans (2 tests) ---
-    rec("T30_audit_flags_AUD01_and_AUD04", "AUD-01" in aud["flagged_ids"] and "AUD-04" in aud["flagged_ids"], f"flagged={aud['flagged_ids']}")
+    rec("T30_audit_flags_AUD04_and_AUD01_agrees", "AUD-04" in aud["flagged_ids"] and "AUD-01" not in aud["flagged_ids"], f"flagged={aud['flagged_ids']}")
     aud_src = (root / "scripts" / "audit_literature.py").read_text(encoding="utf-8")
     rec("T31_audit_no_hardcoded_verified_bool", '"verified": True' not in aud_src and '"confirmed": True' not in aud_src and '"flagged": True' not in aud_src and '"flagged": False' not in aud_src, "dynamic residuals only")
 

@@ -253,37 +253,36 @@ def evaluate_real_samples() -> dict:
         T_cross_23_K = Delta_meas ** 2 / (arb(4) * T_ES_e4_23)
         T_cross_60_K = Delta_meas ** 2 / (arb(4) * T_ES_e4_60)
 
-        # Arrhenius thermal quasiparticle rate bound Gamma_act(T) = (Delta_n/h) * exp(-Delta_meas/(2T))
-        # and ES-VRH rate estimate Gamma_ES(T) = (Delta_n/h) * exp(-sqrt(T_ES/T))
-        # at T = 10, 15, 20, 30 mK (strictly assuming thermal equilibrium & no external radiation!)
+        # Illustrative single-hop Arrhenius & ES-VRH rate/timescale scales:
+        #   tau_hop = 1 / (2 * Gamma_hop), Gamma_hop = nu_0 * exp(-barrier),
+        # with assumed nu_0 = Delta_n / h and xi_c in [2.3 l_B, 6.0 l_B].
+        # NOTE: These are single-hop timescales ONLY — NOT predicted device parity lifetimes,
+        # because they omit quasiparticle number N_qp, device area A, and winding geometry!
         temp_grid = []
         for T_mK_str in ["10", "15", "20", "30"]:
             T_K = arb(T_mK_str) * arb("1e-3")
             g_act = nu_attempt_Hz * (-Delta_meas / (arb(2) * T_K)).exp()
             g_es_23 = nu_attempt_Hz * (-(T_ES_e4_23 / T_K).sqrt()).exp()
             g_es_60 = nu_attempt_Hz * (-(T_ES_e4_60 / T_K).sqrt()).exp()
-            # Effective Arrhenius-only lifetime T_P = 1 / (2 Gamma)
-            T_P_act = arb(1) / (arb(2) * g_act)
-            T_P_es_23 = arb(1) / (arb(2) * g_es_23)
-            T_P_es_60 = arb(1) / (arb(2) * g_es_60)
+            tau_hop_act = arb(1) / (arb(2) * g_act)
+            tau_hop_es_23 = arb(1) / (arb(2) * g_es_23)
+            tau_hop_es_60 = arb(1) / (arb(2) * g_es_60)
             # Optimal ES hop length r*(T) = (xi/4) sqrt(T_ES / T)
             r_star_23_nm = (xi_23 / arb(4)) * (T_ES_e4_23 / T_K).sqrt() * arb("1e9")
-            # Einstein-Smoluchowski predicted sigma_xx ceiling corresponding to T_P = 1 s
-            # (using L = 4 um perimeter for a 1 um^2 device, n_qp * D_qp ~ L^2 * Gamma / pi?
-            # Actually for a loop of area A = 1 um^2, D = r_hop^2 * Gamma_hop; flux across perimeter L
-            # from bulk density n_qp is Phi_qp ~ n_qp * D * (L / w_edge) -> exact lower bound on Gamma_wind
-            # when sigma_xx is measured: Phi_qp >= k_B T sigma_xx / (e*)^2 !)
-            sigma_for_1Hz = E_STAR ** 2 / (K_B * T_K)  # in S = ohm^-1! (exact dimensionless-geometry 1 Hz scale)
+            r_star_60_nm = (xi_60 / arb(4)) * (T_ES_e4_60 / T_K).sqrt() * arb("1e9")
+            sigma_for_1Hz = E_STAR ** 2 / (K_B * T_K)
             Rxx_for_1Hz_ohm = sigma_for_1Hz * R_XY_52 ** 2
             temp_grid.append({
                 "T_mK": int(T_mK_str),
-                "Gamma_act_Hz": arb_str(g_act, 10),
-                "T_P_act_s": arb_str(T_P_act, 10),
-                "Gamma_ES_xi2p3lB_Hz": arb_str(g_es_23, 10),
-                "T_P_ES_xi2p3lB_s": arb_str(T_P_es_23, 10),
-                "Gamma_ES_xi6p0lB_Hz": arb_str(g_es_60, 10),
-                "T_P_ES_xi6p0lB_s": arb_str(T_P_es_60, 10),
+                "Gamma_hop_act_Hz": arb_str(g_act, 10),
+                "tau_hop_act_s": arb_str(tau_hop_act, 10),
+                "Gamma_hop_ES_xi2p3lB_Hz": arb_str(g_es_23, 10),
+                "tau_hop_ES_xi2p3lB_s": arb_str(tau_hop_es_23, 10),
+                "Gamma_hop_ES_xi6p0lB_Hz": arb_str(g_es_60, 10),
+                "tau_hop_ES_xi6p0lB_s": arb_str(tau_hop_es_60, 10),
+                "tau_hop_ES_sensitivity_ratio_2p3_over_6p0": arb_str(tau_hop_es_23 / tau_hop_es_60, 8),
                 "r_star_xi2p3lB_nm": arb_str(r_star_23_nm, 10),
+                "r_star_xi6p0lB_nm": arb_str(r_star_60_nm, 10),
                 "Rxx_1Hz_Einstein_scale_ohm": arb_str(Rxx_for_1Hz_ohm, 10),
             })
 
@@ -367,6 +366,7 @@ def evaluate_real_samples() -> dict:
             "Samkharadze_n_th_paper_cm2": "4.4e10",
             "Rxx_1Hz_Einstein_scale_20mK_ohm": arb_str(Rxx_1Hz_20mK, 10),
         },
+        "timescale_scope_note": "Single-hop timescales tau_hop = 1/(2*Gamma_hop) with assumed nu_0=Delta_n/h and xi_c in [2.3, 6.0]*l_B; NOT predicted device parity lifetimes (omit N_qp, area A, winding geometry). No agreement with Willett et al. hours-to-days stability is claimed.",
         "gaas_52_samples": analyzed,
         "distinct_benchmarks": benchmarks_distinct,
     }

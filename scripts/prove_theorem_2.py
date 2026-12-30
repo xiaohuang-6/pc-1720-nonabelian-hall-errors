@@ -64,8 +64,8 @@ def verify_jimp_symbolic() -> dict:
     # Verify weak-to-strong coupling phase shift:
     # x -> 0+: arg = -pi/4
     # x -> +inf: arg = 0
-    # Difference arg(inf) - arg(0+) = +pi/4  (matches p.5 Eqs. (22)-(24) & Fig. 2,
-    # NOT p.2 Introduction's "+3*pi/4"!)
+    # Difference arg(inf) - arg(0+) = +pi/4 (matches BOTH p.2 Intro's e^{i*pi/4}
+    # AND p.5 Eqs. (22)-(24) & Fig. 2, verified at 300 dpi!)
     phi_0 = -sp.pi / 4
     phi_inf = sp.Integer(0)
     delta_phi_exact = sp.simplify(phi_inf - phi_0)
@@ -89,9 +89,8 @@ def verify_jimp_symbolic() -> dict:
         "phase_at_0plus": "-pi/4",
         "phase_at_inf": "0",
         "phase_shift_strong_minus_weak": "pi/4",
-        "paper_p2_intro_claim": "3*pi/4",
-        "discrepancy_rad": str(sp.N(sp.Rational(3, 4) * sp.pi - sp.pi / 4, 20)),
-        "discrepancy_is_exact_pi_over_2": True,
+        "paper_p2_intro_printed": "pi/4 (e^{i*pi/4}, confirmed at 300 dpi)",
+        "p2_matches_p5": True,
     }
 
 
@@ -307,8 +306,8 @@ def main() -> None:
     out_path = out_dir / "results_t2.json"
     out_path.write_text(json.dumps(res, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"T2_OK d_star_nm={res['finite_t_and_helstrom']['physical_d_star_at_B6p72T_T20mK']['d_star_nm'][:8]} "
-          f"phase_audit={res['symbolic_jimp_and_phase_audit']['phase_shift_strong_minus_weak']} vs "
-          f"p2={res['symbolic_jimp_and_phase_audit']['paper_p2_intro_claim']}")
+          f"phase_shift={res['symbolic_jimp_and_phase_audit']['phase_shift_strong_minus_weak']} "
+          f"p2_matches_p5={res['symbolic_jimp_and_phase_audit']['p2_matches_p5']}")
 
 
 if __name__ == "__main__":

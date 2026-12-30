@@ -36,17 +36,16 @@ def make_fig1_bulk_edge(t2: dict, out: Path) -> None:
     ax1.axvline(1.0 / (2.0 * np.sqrt(3.0)), ls="--", color="#27ae60", lw=1.2, label=r"$x_{1/2} = 1/(2\sqrt{3}) \approx 0.289$")
     ax1.set_ylabel("Visibility factor $|J_{\\mathrm{imp}}|$", fontsize=11)
     ax1.set_ylim(0, 1.08)
-    ax1.set_title(r"Theorem 2: Bulk–Edge Coupling & Phase-Shift Audit (arXiv:0906.0310)", fontsize=10.8)
+    ax1.set_title(r"Theorem 2: Bulk–Edge Coupling & Finite-$T$ Response (arXiv:0906.0310)", fontsize=10.8)
     ax1.legend(loc="lower right", fontsize=9)
     ax1.grid(True, which="both", alpha=0.25)
 
     ax2.semilogx(xs, arg_j_deg, lw=2.2, color="#1f4e79", label=r"$T=0$: $-\frac{1}{2}\arctan(1/2x)$ ($-45^\circ \to 0^\circ$)")
     ax2.semilogx(a_pts, arg_th_deg, "o--", ms=5.5, color="#c0392b", label="Thermal linear-response phase")
-    ax2.axhline(-45.0, ls=":", color="#1f4e79", lw=1.0)
-    ax2.axhline(-135.0, ls="-.", color="#8e44ad", lw=1.2, label=r"p.2 Intro typo scale ($-3\pi/4 = -135^\circ$ shift)")
+    ax2.axhline(-45.0, ls=":", color="#1f4e79", lw=1.0, label=r"Universal $\pi/4 = 45^\circ$ shift (p.2 & p.5 agree)")
     ax2.set_xlabel(r"Dimensionless bulk–edge coupling $x = \hbar\lambda^2 / (v_n E_{\mathrm{eff}})$", fontsize=11)
     ax2.set_ylabel("Phase shift (degrees)", fontsize=11)
-    ax2.set_ylim(-145, 8)
+    ax2.set_ylim(-54, 6)
     ax2.legend(loc="lower right", fontsize=8.5)
     ax2.grid(True, which="both", alpha=0.25)
 
@@ -60,27 +59,27 @@ def make_fig2_sample_lifetimes(t3: dict, out: Path) -> None:
     temps = np.array([10.0, 15.0, 20.0, 30.0])
     colors = ["#1f4e79", "#2980b9", "#16a085", "#d35400", "#c0392b", "#7f8c8d"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.0, 4.8))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.9))
     for s, col in zip(samples, colors):
-        tp_act = [float(r["T_P_act_s"]) for r in s["temp_predictions"]]
-        tp_es = [float(r["T_P_ES_xi2p3lB_s"]) for r in s["temp_predictions"]]
+        th_act = [float(r["tau_hop_act_s"]) for r in s["temp_predictions"]]
+        th_es23 = [float(r["tau_hop_ES_xi2p3lB_s"]) for r in s["temp_predictions"]]
+        th_es60 = [float(r["tau_hop_ES_xi6p0lB_s"]) for r in s["temp_predictions"]]
         lbl = s["id"].replace("_via_Samkh", "").replace("_record", "")
-        ax1.semilogy(temps, tp_act, "o-", color=col, lw=1.8, label=f"{lbl} ($\\Delta$={float(s['Delta_52_meas_K'])*1e3:.0f} mK)")
-        ax2.semilogy(temps, tp_es, "s--", color=col, lw=1.6, label=f"{lbl} ($T_{{\\mathrm{{ES}}}}$={float(s['T_ES_e4_xi2p3lB_K']):.2f} K)")
+        ax1.semilogy(temps, th_act, "o-", color=col, lw=1.8, label=f"{lbl} ($\\Delta$={float(s['Delta_52_meas_K'])*1e3:.0f} mK)")
+        ax2.semilogy(temps, th_es23, "s--", color=col, lw=1.6, label=f"{lbl} ($T_{{\\mathrm{{ES}}}}$={float(s['T_ES_e4_xi2p3lB_K']):.2f} K)")
+        ax2.fill_between(temps, th_es60, th_es23, color=col, alpha=0.09)
 
-    # Overlay Willett 2023 experimental hours-to-days stability band
     for ax in (ax1, ax2):
-        ax.axhspan(3600, 86400, color="#f1c40f", alpha=0.20, label=r"Willett 2023 $\pi$-jump stability (1–24 h)")
         ax.set_xlabel("Temperature $T$ (mK)", fontsize=11)
-        ax.set_ylabel("Predicted thermal parity lifetime $T_P$ (s)", fontsize=11)
-        ax.set_ylim(1e-11, 1e20)
+        ax.set_ylabel(r"Single-hop timescale $\tau_{\mathrm{hop}}$ (s)", fontsize=11)
+        ax.set_ylim(1e-11, 1e14)
         ax.grid(True, which="both", alpha=0.25)
 
-    ax1.set_title("Arrhenius Thermal Limit ($\\Delta_{5/2}^{\\mathrm{meas}}$)", fontsize=11.5)
+    ax1.set_title("Arrhenius Single-Hop Scale ($\\Delta_{5/2}^{\\mathrm{meas}}$, $\\nu_0=\\Delta_n/h$)", fontsize=10.5)
     ax1.legend(loc="upper right", fontsize=7.5)
-    ax2.set_title(r"Efros–Shklovskii VRH Limit ($e^*=e/4, \xi_c=2.3\ell_B$)", fontsize=11.5)
+    ax2.set_title(r"ES-VRH Single-Hop Range ($\xi_c \in [2.3,\,6.0]\,\ell_B$, $e^*=e/4$)", fontsize=10.5)
     ax2.legend(loc="upper right", fontsize=7.5)
-    fig.suptitle(r"Theorem 3: Predicted $\nu=5/2$ Parity Lifetimes Across Published GaAs Samples (Thermal Equilibrium)", fontsize=12.5)
+    fig.suptitle(r"Theorem 3: Illustrative Single-Hop Timescales (Not Device Parity Lifetimes; Omit $N_{\mathrm{qp}}, A$, Geometry)", fontsize=11.5)
     plt.tight_layout(rect=[0, 0, 1, 0.94])
     fig.savefig(out, dpi=150, metadata={"CreationDate": None})
     plt.close(fig)

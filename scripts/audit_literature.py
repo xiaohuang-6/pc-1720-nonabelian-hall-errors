@@ -55,12 +55,12 @@ def check_entry(cid: str, source: str, claim: str, computed: float,
 
 
 def run_audit() -> dict:
-    # 1. AUD-01: arXiv:0906.0310v1 p.2 Intro says universal phase shift = 3*pi/4
-    #    vs exact Eq. (22)-(24) & Fig. 2 on p.5 giving pi/4!
+    # 1. AUD-01: arXiv:0906.0310v1 p.2 Intro prints e^{i*pi/4} (confirmed at 300 dpi),
+    #    matching exact Eq. (22)-(24) & Fig. 2 on p.5 giving pi/4.
     arg_0 = -0.5 * math.atan(float("inf"))          # -pi/4
     arg_inf = -0.5 * math.atan(0.0)                 # 0
     shift_exact = arg_inf - arg_0                   # +pi/4
-    shift_p2_intro = 3.0 * math.pi / 4.0            # +3pi/4
+    shift_p2_intro = math.pi / 4.0                  # +pi/4 (e^{i*pi/4})
 
     # 2. AUD-02: arXiv:1108.3142v2 Table I & II internal consistency Sample A:
     #    Delta_int = Delta_meas + 0.5*(Gamma_even + Gamma_odd)
@@ -107,10 +107,10 @@ def run_audit() -> dict:
 
     calc_checks = [
         check_entry(
-            "AUD-01", "arXiv:0906.0310v1 (p.2 vs p.5 Eq. 22-24 & Fig. 2)",
-            "Universal weak-to-strong coupling phase shift (p.2 prints 3*pi/4, p.5 Eqs. 22-24 & Fig. 2 give pi/4)",
-            shift_exact, shift_p2_intro, 0.05,
-            "Genuine internal typo in arXiv:0906.0310v1 Intro p.2 (3*pi/4 vs pi/4, diff = exact pi/2 rad)!",
+            "AUD-01", "arXiv:0906.0310v1 (p.2 Intro vs p.5 Eq. 22-24 & Fig. 2)",
+            "Universal weak-to-strong coupling phase shift (p.2 prints e^{i*pi/4}, p.5 Eqs. 22-24 & Fig. 2 give pi/4)",
+            shift_exact, shift_p2_intro, 0.01,
+            "Exact agreement verified at 300 dpi (replaces withdrawn low-dpi misreading of e^{i*pi/4}).",
         ),
         check_entry(
             "AUD-02", "arXiv:1108.3142v2 (Table I & II, Sample A)",
@@ -182,7 +182,7 @@ def run_audit() -> dict:
 
     manual_reading = [
         {"id": "MAN-01", "source": "arXiv:0707.1889v2 (Nayak et al. RMP 2008)", "note": "Card source 1: Ising F/R symbols, Moore-Read Pfaffian, topological qubit definitions."},
-        {"id": "MAN-02", "source": "arXiv:0906.0310v1 (Rosenow et al. PRB 2009)", "note": "Card source 2: exact bulk-edge coupling Eq. (1), (20)-(24), Fig. 2 inspected visually."},
+        {"id": "MAN-02", "source": "arXiv:0906.0310v1 (Rosenow et al. PRB 2009)", "note": "Card source 2: exact bulk-edge coupling Eq. (1) with e^{i*pi/4} on p.2 (confirmed at 300 dpi), Eqs. (20)-(24) and Fig. 2 on p.5 inspected visually."},
         {"id": "MAN-03", "source": "arXiv:1905.10248v5 (Willett et al. PRX 13, 011028, 2023)", "note": "Card source 3: hours-to-days pi-phase stability, Fig. 9-10, A < 1 um^2, T ~ 20 mK visually inspected."},
         {"id": "MAN-04", "source": "arXiv:0901.3502v2 (Baraban et al. PRL 2009)", "note": "p.3 Fig. 2-3 inspected visually: xi_E ~ 2.3 l_B, close splitting ~ 0.01 e^2/(eps l_B) ~ 1 K."},
         {"id": "MAN-05", "source": "arXiv:0905.0035 (Cheng et al. PRL 2009)", "note": "p.2 Eq. (6)-(7) inspected visually: intervortex Majorana splitting integral & asymptotic."},

@@ -5,6 +5,9 @@ export PYTHONDONTWRITEBYTECODE=1
 export OPENBLAS_NUM_THREADS=1
 export OMP_NUM_THREADS=1
 export MKL_NUM_THREADS=1
+export BLIS_NUM_THREADS=1
+export NUMEXPR_NUM_THREADS=1
+export FLINT_NUM_THREADS=1
 export MPLCONFIGDIR="${TMPDIR:-/tmp}/mpl_pc1720_$$"
 mkdir -p "$MPLCONFIGDIR"
 trap 'rm -rf "$MPLCONFIGDIR"' EXIT
@@ -44,7 +47,7 @@ if [ "${WRITE_MANIFEST:-0}" = "1" ]; then
 fi
 python3 -B scripts/validate_and_manifest.py
 
-echo "=== [6/7] Run 36 Adversarial Tamper Tests ==="
+echo "=== [6/7] Run 37 Adversarial Tamper Tests ==="
 python3 -B scripts/tamper_tests.py
 
 echo "=== [7/7] Final Bytecode Clean Check ==="
