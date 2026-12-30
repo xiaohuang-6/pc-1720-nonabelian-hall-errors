@@ -1,0 +1,191 @@
+{
+  "cheng2009_integral_audit": {
+    "integral_vs_eq7_table": [
+      {
+        "Eq7_asym": "0.00052513500569692",
+        "I_exact_quad": "0.00033969978318326",
+        "a_R_over_2xi": "2.0",
+        "lam_pF_xi": "5.0",
+        "pF_R": "20.0",
+        "rel_diff": "0.35311914"
+      },
+      {
+        "Eq7_asym": "-1.1640906499423e-5",
+        "I_exact_quad": "-2.0205158274463e-6",
+        "a_R_over_2xi": "3.0",
+        "lam_pF_xi": "8.0",
+        "pF_R": "48.0",
+        "rel_diff": "0.82642968"
+      },
+      {
+        "Eq7_asym": "-8.4158228865961e-6",
+        "I_exact_quad": "-7.770633716062e-6",
+        "a_R_over_2xi": "4.0",
+        "lam_pF_xi": "10.0",
+        "pF_R": "80.0",
+        "rel_diff": "0.076663825"
+      },
+      {
+        "Eq7_asym": "-1.331337690296e-6",
+        "I_exact_quad": "-1.3279669120607e-6",
+        "a_R_over_2xi": "5.0",
+        "lam_pF_xi": "15.0",
+        "pF_R": "150.0",
+        "rel_diff": "0.0025318732"
+      },
+      {
+        "Eq7_asym": "-7.268857495956e-5",
+        "I_exact_quad": "-7.2604278699179e-5",
+        "a_R_over_2xi": "3.0",
+        "lam_pF_xi": "25.0",
+        "pF_R": "150.0",
+        "rel_diff": "0.0011596906"
+      }
+    ],
+    "prefactor_matches_Eq7_exact": true,
+    "stationary_phase_prefactor_exact": "sqrt(2)/(pi**(3/2)*sqrt(a)*sqrt(lam))"
+  },
+  "optimal_braid_and_separation": {
+    "B_T": "6.72",
+    "C1_ramp_eps_min": "3*2**(1/3)*G**(2/3)*h**(2/3)/(2*Dn**(2/3))",
+    "C1_ramp_tau_star": "2**(1/3)*h**(2/3)/(Dn**(2/3)*G**(1/3))",
+    "Delta_n_K": "3.533903757",
+    "E_C_K": "130.8853244",
+    "LZ_eps_min": "eta * (1 + ln(1/eta)), eta = hbar*Gamma / (c_LZ * Delta_n)",
+    "LZ_tau_star": "h*log(Dn*c_lz/(G*h))/(Dn*c_lz)",
+    "domain_wall_puddle_scaling": [
+      {
+        "l_dw_nm_at_6p72T": "45.525642",
+        "l_dw_over_xi_n": "2",
+        "puddle_hybridization_exp": "0.13533528"
+      },
+      {
+        "l_dw_nm_at_6p72T": "113.81410",
+        "l_dw_over_xi_n": "5",
+        "puddle_hybridization_exp": "0.0067379470"
+      },
+      {
+        "l_dw_nm_at_6p72T": "227.62821",
+        "l_dw_over_xi_n": "10",
+        "puddle_hybridization_exp": "4.5399930e-5"
+      },
+      {
+        "l_dw_nm_at_6p72T": "341.44231",
+        "l_dw_over_xi_n": "15",
+        "puddle_hybridization_exp": "3.0590232e-7"
+      },
+      {
+        "l_dw_nm_at_6p72T": "455.25642",
+        "l_dw_over_xi_n": "20",
+        "puddle_hybridization_exp": "2.0611536e-9"
+      },
+      {
+        "l_dw_nm_at_6p72T": "682.88463",
+        "l_dw_over_xi_n": "30",
+        "puddle_hybridization_exp": "9.3576230e-14"
+      }
+    ],
+    "pareto_table": [
+      {
+        "Gamma_Hz": "1e-4",
+        "R_star_nm_at_10ns": "489.21991",
+        "R_star_over_lB_at_10ns": "49.431737",
+        "eps_min_C1": "6.806544652e-11",
+        "eps_min_LZ": "8.012494729e-15",
+        "eta_hbarGamma_over_Dn": "2.1614150e-16",
+        "tau_star_C1_ns": "453.7696434",
+        "tau_star_LZ_ns": "0.07796353229"
+      },
+      {
+        "Gamma_Hz": "1e-2",
+        "R_star_nm_at_10ns": "436.80657",
+        "R_star_over_lB_at_10ns": "44.135792",
+        "eps_min_C1": "1.466425592e-9",
+        "eps_min_LZ": "7.017126339e-13",
+        "eta_hbarGamma_over_Dn": "2.1614150e-14",
+        "tau_star_C1_ns": "97.76170611",
+        "tau_star_LZ_ns": "0.06800984839"
+      },
+      {
+        "Gamma_Hz": "1.0",
+        "R_star_nm_at_10ns": "384.39324",
+        "R_star_over_lB_at_10ns": "38.839846",
+        "eps_min_C1": "3.159318165e-8",
+        "eps_min_LZ": "6.021757949e-11",
+        "eta_hbarGamma_over_Dn": "2.1614150e-12",
+        "tau_star_C1_ns": "21.06212110",
+        "tau_star_LZ_ns": "0.05805616449"
+      },
+      {
+        "Gamma_Hz": "1e2",
+        "R_star_nm_at_10ns": "331.97991",
+        "R_star_over_lB_at_10ns": "33.543900",
+        "eps_min_C1": "6.806544652e-7",
+        "eps_min_LZ": "5.026389558e-9",
+        "eta_hbarGamma_over_Dn": "2.1614150e-10",
+        "tau_star_C1_ns": "4.537696434",
+        "tau_star_LZ_ns": "0.04810248059"
+      },
+      {
+        "Gamma_Hz": "1e4",
+        "R_star_nm_at_10ns": "279.56658",
+        "R_star_over_lB_at_10ns": "28.247954",
+        "eps_min_C1": "1.466425592e-5",
+        "eps_min_LZ": "4.031021168e-7",
+        "eta_hbarGamma_over_Dn": "2.1614150e-8",
+        "tau_star_C1_ns": "0.9776170611",
+        "tau_star_LZ_ns": "0.03814879669"
+      },
+      {
+        "Gamma_Hz": "1e6",
+        "R_star_nm_at_10ns": "227.15325",
+        "R_star_over_lB_at_10ns": "22.952009",
+        "eps_min_C1": "0.0003159318165",
+        "eps_min_LZ": "3.035652778e-5",
+        "eta_hbarGamma_over_Dn": "2.1614150e-6",
+        "tau_star_C1_ns": "0.2106212110",
+        "tau_star_LZ_ns": "0.02819511278"
+      }
+    ],
+    "tau_gap_ps": "2.161414996",
+    "xi_n_nm": "22.76282099"
+  },
+  "precision_dps": 80,
+  "random_phase_and_extreme_value": {
+    "extra_R_over_xi_for_1e6_qubits": "1.82784835735",
+    "rayleigh_extreme_value_table": [
+      {
+        "N_qubits": 1,
+        "rayleigh_max_median_over_sigma": "0.856169283006",
+        "rayleigh_max_p99_over_sigma": "3.03485425877"
+      },
+      {
+        "N_qubits": 10,
+        "rayleigh_max_median_over_sigma": "2.31045364099",
+        "rayleigh_max_p99_over_sigma": "3.71570633782"
+      },
+      {
+        "N_qubits": 100,
+        "rayleigh_max_median_over_sigma": "3.15331035788",
+        "rayleigh_max_p99_over_sigma": "4.29077374468"
+      },
+      {
+        "N_qubits": 1000,
+        "rayleigh_max_median_over_sigma": "3.81425437001",
+        "rayleigh_max_p99_over_sigma": "4.79748049103"
+      },
+      {
+        "N_qubits": 1000000,
+        "rayleigh_max_median_over_sigma": "5.32579073538",
+        "rayleigh_max_p99_over_sigma": "6.06888124612"
+      }
+    ],
+    "single_pair_uniform_phase": {
+      "mean_over_A": "0.6366197723675813",
+      "median_over_A": "0.7071067811865475",
+      "p99_over_A": "0.9998766324816606",
+      "rms_over_A": "0.7071067811865475"
+    }
+  },
+  "theorem": "T4_majorana_splitting_optimal_braid_and_puddles"
+}

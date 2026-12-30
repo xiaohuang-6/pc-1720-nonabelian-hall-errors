@@ -1,0 +1,154 @@
+{
+  "control_1_zero_disorder": {
+    "Fe": "0.922674822164",
+    "W_K": 0.0,
+    "disorder_amplification_ratio": "1.550593",
+    "infidelity": "7.732517783573e-02",
+    "odd_parity_leakage": "2.912700833965e-02"
+  },
+  "control_2_abelian_laughlin_1_3": {
+    "max_infidelity": "1.166e-12",
+    "max_leakage": "0.000e+00",
+    "mean_Fe": "1.000000000000"
+  },
+  "control_3_commuting_Z_only": {
+    "max_leakage": "0.000e+00",
+    "mean_infidelity": "2.734831214010e-02",
+    "noncommuting_excess_ratio": "4.384179"
+  },
+  "control_4_jensen_gap": {
+    "Fe_average_of_propagated": "0.880100103604",
+    "Fe_propagated_at_avg_params": "0.865876340740",
+    "infidelity_avg_after_minus_avg_before": "-1.422376286434e-02",
+    "leakage_avg_before": "5.405624050276e-02"
+  },
+  "control_5_schur_resonance_breakdown": {
+    "eps0": 0.02,
+    "rows": [
+      {
+        "bath_gap_g": 5.0,
+        "schur_U_frob_err": 0.00067254,
+        "schur_valid_regime": true,
+        "t_over_g": 0.03
+      },
+      {
+        "bath_gap_g": 2.0,
+        "schur_U_frob_err": 0.00828563,
+        "schur_valid_regime": true,
+        "t_over_g": 0.075
+      },
+      {
+        "bath_gap_g": 1.0,
+        "schur_U_frob_err": 0.05645127,
+        "schur_valid_regime": true,
+        "t_over_g": 0.15
+      },
+      {
+        "bath_gap_g": 0.5,
+        "schur_U_frob_err": 0.03999133,
+        "schur_valid_regime": true,
+        "t_over_g": 0.3
+      },
+      {
+        "bath_gap_g": 0.2,
+        "schur_U_frob_err": 0.66651014,
+        "schur_valid_regime": true,
+        "t_over_g": 0.75
+      },
+      {
+        "bath_gap_g": 0.05,
+        "schur_U_frob_err": 1.5620352,
+        "schur_valid_regime": false,
+        "t_over_g": 3.0
+      }
+    ],
+    "t_coupling": 0.15,
+    "tau": 10.0
+  },
+  "control_6_timestep_refinement": {
+    "n_steps_16": {
+      "Fe": 0.94300236451848,
+      "leakage": 0.01752728552351
+    },
+    "n_steps_2": {
+      "Fe": 0.94300236451848,
+      "leakage": 0.01752728552351
+    },
+    "n_steps_4": {
+      "Fe": 0.94300236451848,
+      "leakage": 0.01752728552351
+    },
+    "n_steps_8": {
+      "Fe": 0.94300236451848,
+      "leakage": 0.01752728552351
+    }
+  },
+  "cpp_crosscheck_reference": {
+    "Fe": "0.949070564619077",
+    "T_tot_s": 2e-06,
+    "leakage": "1.752728552352762e-02",
+    "seed": 1000,
+    "tr_err": "5.446e-13"
+  },
+  "ensemble_size": 40,
+  "max_trace_conservation_err": "1.740e-12",
+  "regime_label": "dilution_fridge_low_gap_ensemble (T=22 mK, Delta_c=240 mK, W=25 mK, tau=2 us, M=40)",
+  "results_full_nonabelian": {
+    "max_infidelity": "3.523053321008e-01",
+    "mean_Fe": "0.880100103604",
+    "mean_infidelity": "1.198998963959e-01",
+    "mean_odd_parity_leakage": "4.759860056069e-02",
+    "std_infidelity": "8.298882253274e-02"
+  },
+  "seed1000_rates_Hz": [
+    [
+      "0.000000000000000e+00",
+      "4.088497850942208e+04",
+      "1.126399349354560e+04",
+      "9.514275122823683e+03",
+      "1.168496337123117e+03",
+      "8.926823082807105e+03"
+    ],
+    [
+      "1.551457965528464e+09",
+      "0.000000000000000e+00",
+      "1.888756028375618e+09",
+      "4.395292635341890e+08",
+      "1.304257578854616e+08",
+      "1.269955247391047e+09"
+    ],
+    [
+      "3.219573287312625e+08",
+      "1.422674503192353e+09",
+      "0.000000000000000e+00",
+      "1.659967961850606e+08",
+      "1.959344616224039e+08",
+      "9.565729631118202e+08"
+    ],
+    [
+      "1.551457965528464e+09",
+      "1.888756028375618e+09",
+      "9.470176852338277e+08",
+      "0.000000000000000e+00",
+      "1.117813141985717e+09",
+      "3.077365245195682e+09"
+    ],
+    [
+      "3.219573287312625e+08",
+      "9.470176852338277e+08",
+      "1.888756028375618e+09",
+      "1.888756028375618e+09",
+      "0.000000000000000e+00",
+      "3.077365245195682e+09"
+    ],
+    [
+      "8.208499862389880e+08",
+      "3.077365245195682e+09",
+      "3.077365245195682e+09",
+      "1.735328120136886e+09",
+      "1.027010661622950e+09",
+      "0.000000000000000e+00"
+    ]
+  ],
+  "theorem": "T5_full_nonabelian_disordered_master_equation"
+}

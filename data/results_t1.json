@@ -1,0 +1,195 @@
+{
+  "category_and_majorana": {
+    "clifford_conjugation": {
+      "B1_X_B1dag": "Matrix([[0, -I], [I, 0]])",
+      "B1_Y_B1dag": "Matrix([[0, -1], [-1, 0]])",
+      "B1_Z_B1dag": "Matrix([[1, 0], [0, -1]])",
+      "B2_X_B2dag": "Matrix([[0, 1], [1, 0]])",
+      "B2_Y_B2dag": "Matrix([[1, 0], [0, -1]])",
+      "B2_Z_B2dag": "Matrix([[0, I], [-I, 0]])"
+    },
+    "hexagon_identities_checked": 72,
+    "majorana_FR_match_exact": true,
+    "pair_wind_refuse_selection_rules": {
+      "loop_1": {
+        "anticommutes_with_Pi_comp": true,
+        "cardinality": 1,
+        "commutes_with_Pi_comp": false,
+        "logical_action_even_subspace": "parity_flip_odd_leakage",
+        "prob_psi_refusion": 1,
+        "prob_vacuum_refusion": 0,
+        "psi_block_nonzero": true,
+        "subset": [
+          1
+        ],
+        "vac_block_nonzero": false
+      },
+      "loop_12": {
+        "anticommutes_with_Pi_comp": false,
+        "cardinality": 2,
+        "commutes_with_Pi_comp": true,
+        "logical_action_even_subspace": "Z",
+        "prob_psi_refusion": 0,
+        "prob_vacuum_refusion": 1,
+        "psi_block_nonzero": false,
+        "subset": [
+          1,
+          2
+        ],
+        "vac_block_nonzero": true
+      },
+      "loop_123": {
+        "anticommutes_with_Pi_comp": true,
+        "cardinality": 3,
+        "commutes_with_Pi_comp": false,
+        "logical_action_even_subspace": "parity_flip_odd_leakage",
+        "prob_psi_refusion": 1,
+        "prob_vacuum_refusion": 0,
+        "psi_block_nonzero": true,
+        "subset": [
+          1,
+          2,
+          3
+        ],
+        "vac_block_nonzero": false
+      },
+      "loop_1234": {
+        "anticommutes_with_Pi_comp": false,
+        "cardinality": 4,
+        "commutes_with_Pi_comp": true,
+        "logical_action_even_subspace": "I",
+        "prob_psi_refusion": 0,
+        "prob_vacuum_refusion": 1,
+        "psi_block_nonzero": false,
+        "subset": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "vac_block_nonzero": true
+      },
+      "loop_13": {
+        "anticommutes_with_Pi_comp": false,
+        "cardinality": 2,
+        "commutes_with_Pi_comp": true,
+        "logical_action_even_subspace": "Y",
+        "prob_psi_refusion": 0,
+        "prob_vacuum_refusion": 1,
+        "psi_block_nonzero": false,
+        "subset": [
+          1,
+          3
+        ],
+        "vac_block_nonzero": true
+      },
+      "loop_2": {
+        "anticommutes_with_Pi_comp": true,
+        "cardinality": 1,
+        "commutes_with_Pi_comp": false,
+        "logical_action_even_subspace": "parity_flip_odd_leakage",
+        "prob_psi_refusion": 1,
+        "prob_vacuum_refusion": 0,
+        "psi_block_nonzero": true,
+        "subset": [
+          2
+        ],
+        "vac_block_nonzero": false
+      },
+      "loop_23": {
+        "anticommutes_with_Pi_comp": false,
+        "cardinality": 2,
+        "commutes_with_Pi_comp": true,
+        "logical_action_even_subspace": "X",
+        "prob_psi_refusion": 0,
+        "prob_vacuum_refusion": 1,
+        "psi_block_nonzero": false,
+        "subset": [
+          2,
+          3
+        ],
+        "vac_block_nonzero": true
+      },
+      "loop_3": {
+        "anticommutes_with_Pi_comp": true,
+        "cardinality": 1,
+        "commutes_with_Pi_comp": false,
+        "logical_action_even_subspace": "parity_flip_odd_leakage",
+        "prob_psi_refusion": 1,
+        "prob_vacuum_refusion": 0,
+        "psi_block_nonzero": true,
+        "subset": [
+          3
+        ],
+        "vac_block_nonzero": false
+      },
+      "loop_4": {
+        "anticommutes_with_Pi_comp": true,
+        "cardinality": 1,
+        "commutes_with_Pi_comp": false,
+        "logical_action_even_subspace": "parity_flip_odd_leakage",
+        "prob_psi_refusion": 1,
+        "prob_vacuum_refusion": 0,
+        "psi_block_nonzero": true,
+        "subset": [
+          4
+        ],
+        "vac_block_nonzero": false
+      }
+    },
+    "pentagon_identities_checked": 136,
+    "single_swap_psi_prob": "1/2",
+    "single_swap_vacuum_prob": "1/2",
+    "yang_baxter_exact": true
+  },
+  "lindblad_and_diamond_norm": {
+    "average_gate_infidelity": "0.08951237332994915128655",
+    "benchmark_params": {
+      "Gamma_X": "0.15",
+      "Gamma_Y": "0.05",
+      "Gamma_Z": "0.40",
+      "tau": "0.25"
+    },
+    "bloch_rx_regimes": {
+      "exceptional_point": {
+        "expm_err": "0e-79",
+        "omega": "0.10",
+        "rx_tau": "0.7982708026481899899513"
+      },
+      "overdamped": {
+        "expm_err": "0e-80",
+        "omega": "0.08",
+        "rx_tau": "0.7983591495130288336658"
+      },
+      "underdamped": {
+        "expm_err": "0e-80",
+        "omega": "0.30",
+        "rx_tau": "0.7963083908455880164291"
+      }
+    },
+    "braid_interruption_B2": {
+      "Fe_interrupted_3axis": "0.86414361378004443222",
+      "Fe_interrupted_Z_only": "0.90710139728747525125",
+      "Fe_naive_Z_only": "0.90936537653899092933",
+      "Fe_naive_unrotated_3axis": "0.86573144000507627307",
+      "Fe_twirled_average_3axis": "0.86414361378004443222",
+      "delta_Fe_Z_only_vs_naive": "-0.002263979251515678",
+      "delta_Fe_vs_naive": "-0.001587826225031841"
+    },
+    "choi_trace_norm_err": "0e-79",
+    "diamond_norm_exact": "0.2685371199898474538597",
+    "entanglement_infidelity": "0.1342685599949237269298",
+    "exceptional_point_algebraic_mult": 2,
+    "exceptional_point_geometric_mult": 1,
+    "parity_lifetime_formula": "T_P = 1 / (2 * sum_j gamma_j)",
+    "pauli_probs": {
+      "pI": "0.8657314400050762730702",
+      "pX": "0.03352666937461224834916",
+      "pY": "0.01405462160740796506872",
+      "pZ": "0.08668726901290351351196",
+      "sum_err": "0e-79"
+    }
+  },
+  "precision_dps": 80,
+  "theorem": "T1_exact_ising_channel_and_lindblad"
+}
